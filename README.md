@@ -46,6 +46,9 @@ npm run build
 
 ## 主题相关
 
+OpenCode 等全屏程序的文字选择、复制快捷键与右键行为见
+[Web 终端复制](./docs/terminal-copy.md)。
+
 保存、确认和确定操作的回车行为及组件接入约定见
 [回车保存与确认](./docs/keyboard-submit.md)。
 

@@ -93,6 +93,7 @@
       "tokenPlaceholder": "Masukkan token",
       "trafficLimit": "Batas Lalu Lintas",
       "trafficLimit_description": "Digunakan untuk menampilkan progres lalu lintas di beranda. Atur ke 0 B untuk menonaktifkan.",
+      "invalidTrafficSize": "Masukkan ukuran lalu lintas yang valid, misalnya 1.5 GB.",
       "trafficLimitType": "Jenis Batas Lalu Lintas",
       "trafficLimitType_down": "Unduh Saja",
       "trafficLimitType_max": "Maksimum",
@@ -165,6 +166,7 @@
       "price": "Harga",
       "priceTips": "0 tidak ditampilkan, -1 berarti gratis",
       "searchByName": "Cari server",
+      "searchServers": "Cari berdasarkan nama, IP, grup, catatan, atau UUID",
       "serviceName": "Nama Layanan",
       "serviceName_placeholder": "Nama layanan, biarkan kosong untuk menggunakan nama default (komari-agent)",
       "setToLongTerm": "Atur ke Jangka Panjang",
@@ -1078,6 +1080,7 @@
   "terminal": {
     "disconnect": "Terputus",
     "no_active_connection": "Tidak ada koneksi aktif",
+    "reconnecting": "Menghubungkan kembali ke sesi terminal…",
     "title": "Terminal",
     "sudo_description": "Verifikasi hanya mengizinkan terminal server ini. Masa kepercayaan berlaku untuk server ini dalam sesi login browser saat ini.",
     "sudo_duration_1h": "Percayai server ini selama 1 jam",

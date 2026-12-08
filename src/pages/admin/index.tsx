@@ -109,11 +109,19 @@ const Layout = () => {
   const { settings, loading: settingsLoading } = useSettings();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedNodes, setSelectedNodes] = useState<string[]>([]);
+  const query = searchTerm.trim().toLowerCase();
   const filteredNodes = Array.isArray(nodeDetail)
     ? nodeDetail
-        .filter((node) =>
-          node.name.toLowerCase().includes(searchTerm.toLowerCase())
-        )
+        .filter((node) => !query || [
+          node.name,
+          node.ipv4,
+          node.ipv6,
+          node.connection_source_ip,
+          node.group,
+          node.remark,
+          node.public_remark,
+          node.uuid,
+        ].some((field) => typeof field === "string" && field.toLowerCase().includes(query)))
         .sort((a, b) => a.weight - b.weight)
     : [];
 
@@ -1026,7 +1034,7 @@ const Header = ({
       </Flex>
       <Flex gap="2">
         <TextField.Root
-          placeholder={t("admin.nodeTable.searchByName")}
+          placeholder={t("admin.nodeTable.searchServers")}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
@@ -2375,7 +2383,8 @@ function EditButton({ node }: { node: NodeDetail }) {
   const privateRemarkRef = React.useRef<HTMLTextAreaElement>(null);
   const [hidden, setHidden] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [traffic_limit, setTrafficLimit] = useState(0);
+  const [traffic_limit, setTrafficLimit] = useState<number | null>(node.traffic_limit || 0);
+  const [trafficLimitInput, setTrafficLimitInput] = useState(formatBytes(node.traffic_limit || 0));
   const [traffic_limit_type, setTrafficLimitType] = useState("sum");
   // 已用流量校正：输入真实已用值(字符串，经 stringToBytes 解析)，由后端换算为偏移量
   const [calibUp, setCalibUp] = useState("");
@@ -2384,14 +2393,23 @@ function EditButton({ node }: { node: NodeDetail }) {
 
   React.useEffect(() => {
     setHidden(node.hidden);
+  }, [node.hidden]);
+
+  React.useEffect(() => {
     setTrafficLimit(node.traffic_limit || 0);
+    setTrafficLimitInput(formatBytes(node.traffic_limit || 0));
     setTrafficLimitType(node.traffic_limit_type || "sum");
-  }, [node.hidden, node.traffic_limit, node.traffic_limit_type]);
+  }, [node.traffic_limit, node.traffic_limit_type]);
 
   const save = async () => {
+    if (saving) return;
+    if (traffic_limit === null) {
+      toast.error(t("admin.nodeEdit.invalidTrafficSize"));
+      return;
+    }
     try {
       setSaving(true);
-      await fetch(`/api/admin/client/${node.uuid}/edit`, {
+      const res = await fetch(`/api/admin/client/${node.uuid}/edit`, {
         method: "POST",
         body: JSON.stringify({
           name: nameRef.current?.value,
@@ -2407,11 +2425,16 @@ function EditButton({ node }: { node: NodeDetail }) {
           "Content-Type": "application/json",
         },
       });
+      if (!res.ok) {
+        toast.error(t("admin.nodeEdit.saveError", "保存失败"));
+        return;
+      }
       refresh();
       setOpen(false);
       toast.success(t("admin.nodeEdit.saveSuccess", "保存成功"));
     } catch (error) {
       console.error("Error updating client:", error);
+      toast.error(t("admin.nodeEdit.saveError", "保存失败"));
     } finally {
       setSaving(false);
     }
@@ -2419,9 +2442,16 @@ function EditButton({ node }: { node: NodeDetail }) {
 
   // 应用流量校正：发送真实已用流量(上传/下载，字节)，后端换算 offset = 真实值 − 当前实测并存储。
   const applyCalibration = async () => {
+    if (calibrating) return;
+    const up = stringToBytes(calibUp);
+    const down = stringToBytes(calibDown);
+    if (up === null || down === null) {
+      toast.error(t("admin.nodeEdit.invalidTrafficSize"));
+      return;
+    }
     const body: Record<string, number> = {};
-    if (calibUp.trim()) body.set_traffic_used_up = stringToBytes(calibUp);
-    if (calibDown.trim()) body.set_traffic_used_down = stringToBytes(calibDown);
+    if (calibUp.trim()) body.set_traffic_used_up = up;
+    if (calibDown.trim()) body.set_traffic_used_down = down;
     if (Object.keys(body).length === 0) return;
     try {
       setCalibrating(true);
@@ -2566,13 +2596,15 @@ function EditButton({ node }: { node: NodeDetail }) {
               bordless
               title={t("admin.nodeEdit.trafficLimit")}
               description={t("admin.nodeEdit.trafficLimit_description")}
-              defaultValue={formatBytes(traffic_limit || 0)}
+              value={trafficLimitInput}
               showSaveButton={false}
               onChange={(e) => {
-                setTrafficLimit(stringToBytes(e.currentTarget.value));
+                const input = e.currentTarget.value;
+                setTrafficLimitInput(input);
+                setTrafficLimit(stringToBytes(input));
               }}
-              onBlur={(e) => {
-                e.currentTarget.value = formatBytes(traffic_limit);
+              onBlur={() => {
+                if (traffic_limit !== null) setTrafficLimitInput(formatBytes(traffic_limit));
               }}
             ></SettingCardShortTextInput>
             <div className="mt-2 border-t border-(--gray-a4) pt-2" />

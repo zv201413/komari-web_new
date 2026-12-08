@@ -1,20 +1,22 @@
+const sizeFactor = /^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/;
+
 /**
  * 将表示数据大小的字符串（如 '1.5MB', '128*1024gb'）转换为字节数。
  * @param str - 输入的字符串。
- * @returns - 计算出的字节数（number）。如果无法解析，则返回 0。
+ * @returns 字节数取整。空输入返回 0，无效输入或数值溢出返回 null。
  * @example
  * stringToBytes('1MB');        // 1048576
  * stringToBytes('1 MB');        // 1048576
- * stringToBytes('5.4MB');      // 5662310.4
+ * stringToBytes('5.4MB');      // 5662310
  * stringToBytes('6,222,765 MB'); // 6525139624935
  * stringToBytes('128*1024gb'); // 140737488355328
  * stringToBytes('1e3kb');       // 1024000 (1000 * 1024)
- * stringToBytes('0.2gb');       // 214748364.8
+ * stringToBytes('0.2gb');       // 214748365
  * stringToBytes('1024');        // 1024 (默认为字节)
  * stringToBytes('1tb');         // 1099511627776
  */
-export function stringToBytes(str: string): number {
-  if (typeof str !== "string" || str.length === 0) {
+export function stringToBytes(str: string): number | null {
+  if (typeof str !== "string" || str.trim() === "") {
     return 0;
   }
   // 定义单位和它们的字节倍数 (使用 1024 为基数)
@@ -67,24 +69,13 @@ export function stringToBytes(str: string): number {
     numericPart = "1";
   }
 
-  try {
-    // 3. 计算数值部分
-    // 使用 Function 构造函数来安全地评估可能包含乘法或科学记数法的表达式
-    // 注意：这仍然假设输入源是可信的，因为它能执行简单的数学运算
-    const value = new Function(`return ${numericPart}`)();
-
-    if (isNaN(value)) {
-      return 0;
-    }
-
-    // 4. 乘以单位对应的倍数
-    const multiplier = units[unit];
-    return Math.round(value * multiplier);
-  } catch (error) {
-    // 如果表达式无效（例如 "abc-gb"），则捕获错误并返回 0
-    console.error(`Error parsing string "${str}":`, error);
-    return 0;
+  let value = 1;
+  for (const factor of numericPart.split("*")) {
+    if (!sizeFactor.test(factor)) return null;
+    value *= Number(factor);
   }
+  const bytes = Math.round(value * units[unit]);
+  return Number.isSafeInteger(bytes) ? bytes : null;
 }
 
 export function formatBytes(bytes: number): string {

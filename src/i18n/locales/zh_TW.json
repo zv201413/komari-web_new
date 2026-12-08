@@ -93,6 +93,7 @@
       "tokenPlaceholder": "請輸入 Token",
       "trafficLimit": "流量閾值",
       "trafficLimit_description": "用於首頁流量進度條，設置為 0 B 禁用。",
+      "invalidTrafficSize": "請輸入有效的流量值，例如 1.5 GB。",
       "trafficLimitType": "統計方式",
       "trafficLimitType_down": "僅下載",
       "trafficLimitType_max": "取最大",
@@ -165,6 +166,7 @@
       "price": "價格",
       "priceTips": "0不顯示，-1表示免費",
       "searchByName": "查找伺服器",
+      "searchServers": "按名稱、IP、群組、備註或 UUID 搜尋",
       "serviceName": "服務名稱",
       "serviceName_placeholder": "服務名稱，為空則使用默認名稱(komari-agent)",
       "setToLongTerm": "設置為長期",
@@ -1077,6 +1079,7 @@
   "terminal": {
     "disconnect": "連接已斷開",
     "no_active_connection": "沒有活動連接",
+    "reconnecting": "正在重新連線至終端機工作階段…",
     "title": "終端",
     "sudo_description": "驗證碼僅授權目前伺服器的終端，信任時間僅在本次瀏覽器登入工作階段對此伺服器生效。",
     "sudo_duration_1h": "信任目前伺服器 1 小時",

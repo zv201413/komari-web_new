@@ -93,6 +93,7 @@
       "tokenPlaceholder": "请输入 Token",
       "trafficLimit": "流量阈值",
       "trafficLimit_description": "用于首页流量进度条，设置为 0 B 禁用。",
+      "invalidTrafficSize": "请输入有效的流量值，例如 1.5 GB。",
       "trafficLimitType": "统计方式",
       "trafficLimitType_down": "仅下载",
       "trafficLimitType_max": "取最大",
@@ -183,6 +184,7 @@
       "relaySource": "中转出口",
       "requireSignIn": "需要签到",
       "searchByName": "查找服务器",
+      "searchServers": "按名称、IP、分组、备注或 UUID 搜索",
       "serviceName": "服务名称",
       "serviceName_placeholder": "服务名称，为空则使用默认名称(komari-agent)",
       "setToLongTerm": "设置为长期",
@@ -1190,6 +1192,11 @@
   },
   "status_settings": "状态显示设置",
   "terminal": {
+    "selection_hint": "Shift＋拖选（macOS：Option）",
+    "copy_selection": "复制选区",
+    "select_to_copy": "请先选中文字；OpenCode 等全屏程序中按住 Shift 拖选（macOS 用 Option）。",
+    "copy_failed": "复制失败，请允许浏览器访问剪贴板，或按 Ctrl/Shift＋右键使用浏览器菜单复制。",
+    "paste_failed": "粘贴失败，请按 Ctrl＋Shift＋V 或使用浏览器菜单粘贴。",
     "disconnect": "连接已断开",
     "no_active_connection": "没有活动连接",
     "sudo_code_placeholder": "6 位验证码",
@@ -1201,6 +1208,7 @@
     "sudo_invalid_code": "验证码错误或已过期",
     "sudo_title": "需要 2FA 验证",
     "sudo_verify_button": "验证",
+    "reconnecting": "正在续接终端会话…",
     "title": "终端"
   },
   "theme": {

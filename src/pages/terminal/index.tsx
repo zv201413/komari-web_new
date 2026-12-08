@@ -24,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import { Cross1Icon } from "@radix-ui/react-icons";
 import { TablerAlertTriangleFilled } from "../../components/Icones/Tabler";
 import CommandClipboardPanel from "@/pages/terminal/CommandClipboard";
+import { connectTerminal, type TerminalConnection } from "./connection";
 import { Toaster } from "@/components/ui/sonner";
 import { TerminalContext } from "@/contexts/TerminalContext";
 import {
@@ -34,9 +35,11 @@ import {
 } from "@/hooks/useXtermjsSettings";
 import { motion } from "framer-motion";
 import throttle from "lodash/throttle";
+import { toast } from "sonner";
 interface TerminalAreaProps {
   terminalRef: React.RefObject<HTMLDivElement | null>;
   toggleClipboard: () => void;
+  copySelection: () => void;
   width: number | string;
   isOpen: boolean;
   appearance: CSSProperties;
@@ -44,25 +47,43 @@ interface TerminalAreaProps {
 const TerminalArea: React.FC<TerminalAreaProps> = ({
   terminalRef,
   toggleClipboard,
+  copySelection,
   width,
   isOpen,
   appearance,
-}) => (
-  <div
-    className="terminal-page relative flex justify-center flex-col h-full min-w-128"
-    style={{ width, ...appearance }}
-  >
-    <div className="terminal-xterm-host m-0 w-full h-full">
-      <div ref={terminalRef} className="h-full w-full" />
-    </div>
+}) => {
+  const { t } = useTranslation();
+  return (
     <div
-      className="absolute right-0 top-1/2 transform -translate-y-1/2 flex items-center justify-center bg-accent-4 hover:bg-accent-6 text-white cursor-pointer rounded-l-full w-6 h-12 z-20"
-      onClick={toggleClipboard}
+      className="terminal-page relative flex justify-center flex-col h-full min-w-128"
+      style={{ width, ...appearance }}
     >
-      {isOpen ? ">" : "<"}
+      <Flex justify="between" align="center" gap="3" className="shrink-0 px-3 py-2">
+        <span className="text-xs text-gray-400">
+          {t("terminal.selection_hint", "Shift＋拖选（macOS：Option）")}
+        </span>
+        <Button
+          type="button"
+          size="1"
+          variant="soft"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={copySelection}
+        >
+          {t("terminal.copy_selection", "复制选区")}
+        </Button>
+      </Flex>
+      <div className="terminal-xterm-host m-0 w-full flex-1 min-h-0">
+        <div ref={terminalRef} className="h-full w-full" />
+      </div>
+      <div
+        className="absolute right-0 top-1/2 transform -translate-y-1/2 flex items-center justify-center bg-accent-4 hover:bg-accent-6 text-white cursor-pointer rounded-l-full w-6 h-12 z-20"
+        onClick={toggleClipboard}
+      >
+        {isOpen ? ">" : "<"}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const Divider: React.FC<{
   onMouseDown: (e: React.MouseEvent | React.TouchEvent) => void;
@@ -216,8 +237,7 @@ const TerminalPage = () => {
   } = useXtermjsSettings();
   const terminalRef = useRef<HTMLDivElement>(null);
   const terminalInstance = useRef<Terminal | null>(null);
-  const wsRef = useRef<WebSocket | null>(null);
-  const heartbeatIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const wsRef = useRef<TerminalConnection | null>(null);
   const resolvedSettingsRef = useRef<XtermjsSettings>(defaultXtermjsSettings);
   const initializedUuidRef = useRef<string | null>(null);
   const params = new URLSearchParams(window.location.search);
@@ -245,6 +265,35 @@ const TerminalPage = () => {
   const [showSudoDialog, setShowSudoDialog] = useState(false);
   const [sudoVerified, setSudoVerified] = useState(false);
 
+  const copySelection = useCallback(async () => {
+    const term = terminalInstance.current;
+    const text = term?.getSelection();
+    if (!term || !text) {
+      toast.info(t("terminal.select_to_copy", "请先选中文字；OpenCode 等全屏程序中按住 Shift 拖选（macOS 用 Option）。"));
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // HTTP sites and browsers denying Clipboard API access can still copy
+      // through the browser's native copy event under a user gesture.
+    }
+    if (terminalInstance.current !== term) return;
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.cssText = "position:fixed;left:-9999px;top:0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      if (!document.execCommand("copy")) throw new Error("Copy denied");
+    } catch {
+      toast.error(t("terminal.copy_failed", "复制失败，请允许浏览器访问剪贴板，或按 Ctrl/Shift＋右键使用浏览器菜单复制。"));
+    } finally {
+      textarea.remove();
+      if (terminalInstance.current === term) term.focus();
+    }
+  }, [t]);
 
   useEffect(() => {
     fetch("/api/me")
@@ -468,75 +517,42 @@ const TerminalPage = () => {
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const host = window.location.host;
     const baseUrl = `${protocol}//${host}`;
-    const ws = new WebSocket(`${baseUrl}/api/admin/client/${uuid}/terminal${otpQuery}`);
-    ws.binaryType = "arraybuffer";
-    wsRef.current = ws;
-
-    ws.onopen = () => {
-      if (disposed) {
-        return;
-      }
-      resizeTerminal();
-      startHeartbeat();
-    };
-
-    const startHeartbeat = () => {
-      if (disposed) {
-        return;
-      }
-      if (heartbeatIntervalRef.current) {
-        clearInterval(heartbeatIntervalRef.current);
-        heartbeatIntervalRef.current = null;
-      }
-      heartbeatIntervalRef.current = setInterval(() => {
-        if (ws.readyState === WebSocket.OPEN) {
-          ws.send(
-            JSON.stringify({
-              type: "heartbeat",
-              timestamp: new Date().toISOString(),
-            })
-          );
-        }
-      }, 10000);
-    };
-
-    const stopHeartbeat = () => {
-      if (heartbeatIntervalRef.current) {
-        clearInterval(heartbeatIntervalRef.current);
-        heartbeatIntervalRef.current = null;
-      }
-    };
-
-    ws.onmessage = (event) => {
-      if (disposed) {
-        return;
-      }
-      if (event.data instanceof ArrayBuffer) {
-        const uint8Array = new Uint8Array(event.data);
-        term.write(uint8Array);
-      } else {
-        term.write(event.data);
-      }
-      if (!firstBinary.current && event.data instanceof ArrayBuffer) {
-        firstBinary.current = true;
-        firstBinaryTimeout = setTimeout(() => {
-          if (disposed) return;
-          const term = terminalInstance.current;
-          if (term) {
-            term.resize(term.cols - 1, term.rows);
-          }
+    const ws = connectTerminal(
+      `${baseUrl}/api/admin/client/${encodeURIComponent(uuid)}/terminal${otpQuery}`,
+      {
+        ready: () => {
+          toast.dismiss("terminal-reconnecting");
           resizeTerminal();
-        }, 200);
+        },
+        output: (data) => {
+          if (disposed) return;
+          if (data instanceof ArrayBuffer) {
+            term.write(new Uint8Array(data));
+            if (!firstBinary.current) {
+              firstBinary.current = true;
+              firstBinaryTimeout = setTimeout(() => {
+                if (disposed) return;
+                const activeTerm = terminalInstance.current;
+                if (activeTerm) {
+                  activeTerm.resize(Math.max(1, activeTerm.cols - 1), activeTerm.rows);
+                }
+                resizeTerminal();
+              }, 200);
+            }
+          } else {
+            term.write(data);
+          }
+        },
+        reconnecting: () => {
+          toast.info(t("terminal.reconnecting"), { id: "terminal-reconnecting" });
+        },
+        disconnected: () => {
+          toast.dismiss("terminal-reconnecting");
+          term.write(`\n ${disconnectMessageRef.current}`);
+        },
       }
-    };
-
-    ws.onclose = () => {
-      if (disposed) {
-        return;
-      }
-      stopHeartbeat();
-      term.write(`\n ${disconnectMessageRef.current}`);
-    };
+    );
+    wsRef.current = ws;
 
     const termDataDisposable = term.onData((data) => {
       if (disposed) {
@@ -565,45 +581,50 @@ const TerminalPage = () => {
     document.addEventListener("keydown", handleKeyDown);
 
     const handleContextMenu = (e: MouseEvent) => {
-      if (e.ctrlKey || ws.readyState !== WebSocket.OPEN) {
+      if (e.ctrlKey || e.shiftKey) {
         return;
       }
-      const selection = window.getSelection();
-      const hasSelection = selection && selection.toString().length > 0;
-      if (hasSelection) {
+      // xterm draws its selection; window.getSelection() is not its buffer.
+      if (term.hasSelection()) {
         e.preventDefault();
-        const selectedText = selection.toString();
-        navigator.clipboard.writeText(selectedText).finally(() => {
-          if (disposed) {
-            return;
-          }
-          term.focus();
-          term.clearSelection();
-        });
-      } else {
+        void copySelection();
+      } else if (
+        ws.readyState === WebSocket.OPEN &&
+        term.modes.mouseTrackingMode === "none" &&
+        navigator.clipboard?.readText
+      ) {
         e.preventDefault();
         term.focus();
         navigator.clipboard.readText().then((text) => {
           if (disposed || ws.readyState !== WebSocket.OPEN) {
             return;
           }
-          const encoder = new TextEncoder();
-          const uint8Array = encoder.encode(text.replace(/\r?\n/g, "\r"));
-          ws.send(uint8Array);
+          term.paste(text);
+        }).catch(() => {
+          if (!disposed) {
+            toast.error(t("terminal.paste_failed", "粘贴失败，请按 Ctrl＋Shift＋V 或使用浏览器菜单粘贴。"));
+          }
         });
       }
     };
 
-    document.addEventListener("contextmenu", handleContextMenu);
+    const terminalElement = term.element!;
+    const handleSelectionMouseDown = (event: MouseEvent) => {
+      if (event.button === 2 && term.hasSelection()) {
+        // A mouse report would clear xterm's selection before contextmenu.
+        // Keep selected right-clicks local, including native-menu modifiers.
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    terminalElement.addEventListener("mousedown", handleSelectionMouseDown, true);
+    terminalElement.addEventListener("contextmenu", handleContextMenu);
 
     return () => {
       disposed = true;
       isMounted = false;
-      stopHeartbeat();
-      ws.onopen = null;
-      ws.onmessage = null;
-      ws.onclose = null;
-      ws.onerror = null;
+      toast.dismiss("terminal-reconnecting");
+      ws.close();
       resizeObserver?.disconnect();
       if (firstBinaryTimeout !== null) {
         clearTimeout(firstBinaryTimeout);
@@ -613,12 +634,6 @@ const TerminalPage = () => {
       if (customCssStyle.parentNode) {
         customCssStyle.parentNode.removeChild(customCssStyle);
       }
-      if (
-        ws.readyState === WebSocket.OPEN ||
-        ws.readyState === WebSocket.CONNECTING
-      ) {
-        ws.close();
-      }
       if (initializedUuidRef.current === uuid) {
         initializedUuidRef.current = null;
       }
@@ -627,9 +642,10 @@ const TerminalPage = () => {
       fitAddonRef.current = null;
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("contextmenu", handleContextMenu);
+      terminalElement.removeEventListener("mousedown", handleSelectionMouseDown, true);
+      terminalElement.removeEventListener("contextmenu", handleContextMenu);
     };
-  }, [settingsResolved, twoFaEnabled, twoFaResolved, otpCode, sudoVerified, uuid, resizeTerminal, t]);
+  }, [settingsResolved, twoFaEnabled, twoFaResolved, otpCode, sudoVerified, uuid, resizeTerminal, t, copySelection]);
 
   const submitOtp = useCallback(() => {
     if (!otpInput) return;
@@ -718,6 +734,7 @@ const TerminalPage = () => {
           <TerminalArea
             terminalRef={terminalRef}
             toggleClipboard={() => setIsClipboardOpen(!isClipboardOpen)}
+            copySelection={() => { void copySelection(); }}
             width={isClipboardOpen ? `${leftWidth}px` : "100%"}
             isOpen={isClipboardOpen}
             appearance={appearance}
