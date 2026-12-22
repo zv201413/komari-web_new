@@ -1083,8 +1083,12 @@
     "reconnecting": "Menghubungkan kembali ke sesi terminal…",
     "title": "Terminal",
     "sudo_description": "Verifikasi hanya mengizinkan terminal server ini. Masa kepercayaan berlaku untuk server ini dalam sesi login browser saat ini.",
-    "sudo_duration_1h": "Percayai server ini selama 1 jam",
-    "sudo_duration_24h": "Percayai server ini selama 24 jam"
+    "sudo_duration_label": "Masa kepercayaan (opsional)",
+    "sudo_duration_placeholder": "Kosongkan untuk verifikasi setiap kali",
+    "sudo_duration_unit": "Satuan waktu",
+    "sudo_duration_minutes": "Menit",
+    "sudo_duration_hours": "Jam",
+    "sudo_duration_help": "Kosongkan untuk memverifikasi setiap koneksi terminal baru; masukkan bilangan bulat positif untuk mempercayai server ini selama durasi yang dipilih."
   },
   "market": {
     "add_source": "Tambah sumber",

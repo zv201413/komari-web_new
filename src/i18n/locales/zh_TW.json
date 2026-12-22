@@ -1082,8 +1082,12 @@
     "reconnecting": "正在重新連線至終端機工作階段…",
     "title": "終端",
     "sudo_description": "驗證碼僅授權目前伺服器的終端，信任時間僅在本次瀏覽器登入工作階段對此伺服器生效。",
-    "sudo_duration_1h": "信任目前伺服器 1 小時",
-    "sudo_duration_24h": "信任目前伺服器 24 小時"
+    "sudo_duration_label": "信任時間（選填）",
+    "sudo_duration_placeholder": "留空則每次都驗證",
+    "sudo_duration_unit": "時間單位",
+    "sudo_duration_minutes": "分鐘",
+    "sudo_duration_hours": "小時",
+    "sudo_duration_help": "留空則每次開啟新終端都需驗證；填寫正整數後，在指定時間內信任目前伺服器。"
   },
   "market": {
     "add_source": "新增來源",

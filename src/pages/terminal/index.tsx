@@ -15,6 +15,7 @@ import {
   Flex,
   IconButton,
   Select,
+  Text,
   TextField,
   Theme,
 } from "@radix-ui/themes";
@@ -102,12 +103,6 @@ const ClipboardPanel: React.FC = () => (
   </div>
 );
 
-const SudoDurations: Record<string, string> = {
-  "1h": "sudo_duration_1h",
-  "24h": "sudo_duration_24h",
-  "always": "sudo_duration_always",
-};
-
 interface SudoAuthDialogProps {
   nodeUUID: string;
   open: boolean;
@@ -123,19 +118,29 @@ const SudoAuthDialog: React.FC<SudoAuthDialogProps> = ({
 }) => {
   const { t } = useTranslation();
   const [code, setCode] = useState("");
-  const [duration, setDuration] = useState("1h");
+  const [duration, setDuration] = useState("");
+  const [durationUnit, setDurationUnit] = useState("m");
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState("");
+  const durationSeconds = Number(duration) * (durationUnit === "h" ? 3600 : 60);
+  const durationValid = duration === "" || (
+    /^[0-9]+$/.test(duration) && Number.isSafeInteger(Number(duration)) &&
+    durationSeconds > 0 && durationSeconds <= 9223372036
+  );
 
   const handleVerify = async () => {
-    if (verifying || code.length !== 6) return;
+    if (verifying || code.length !== 6 || !durationValid) return;
     setVerifying(true);
     setError("");
     try {
       const res = await fetch("/api/admin/sudo-auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ "2fa_code": code, duration, uuid: nodeUUID }),
+        body: JSON.stringify({
+          "2fa_code": code,
+          duration: duration === "" ? "always" : `${duration}${durationUnit}`,
+          uuid: nodeUUID,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -191,16 +196,36 @@ const SudoAuthDialog: React.FC<SudoAuthDialogProps> = ({
               setCode(e.target.value.replace(/\s/g, ""))
             }
           />
-          <Select.Root value={duration} onValueChange={setDuration}>
-            <Select.Trigger />
-            <Select.Content>
-              {Object.entries(SudoDurations).map(([value, labelKey]) => (
-                <Select.Item key={value} value={value}>
-                  {t(`terminal.${labelKey}`, value)}
-                </Select.Item>
-              ))}
-            </Select.Content>
-          </Select.Root>
+          <Flex direction="column" gap="1">
+            <Text as="label" htmlFor="sudo-trust-duration" size="2" weight="bold">
+              {t("terminal.sudo_duration_label")}
+            </Text>
+            <Flex gap="2">
+              <TextField.Root
+                id="sudo-trust-duration"
+                type="number"
+                min={1}
+                step={1}
+                max={Math.floor(9223372036 / (durationUnit === "h" ? 3600 : 60))}
+                placeholder={t("terminal.sudo_duration_placeholder")}
+                aria-describedby="sudo-trust-duration-help"
+                value={duration}
+                onChange={(event) => setDuration(event.target.value)}
+                disabled={verifying}
+                style={{ flex: 1, minWidth: 0 }}
+              />
+              <Select.Root value={durationUnit} onValueChange={setDurationUnit} disabled={verifying}>
+                <Select.Trigger aria-label={t("terminal.sudo_duration_unit")} />
+                <Select.Content>
+                  <Select.Item value="m">{t("terminal.sudo_duration_minutes")}</Select.Item>
+                  <Select.Item value="h">{t("terminal.sudo_duration_hours")}</Select.Item>
+                </Select.Content>
+              </Select.Root>
+            </Flex>
+            <Text id="sudo-trust-duration-help" size="1" color="gray">
+              {t("terminal.sudo_duration_help")}
+            </Text>
+          </Flex>
           {error && (
             <Callout.Root color="red" size="1">
               <Callout.Text>{error}</Callout.Text>
@@ -217,7 +242,7 @@ const SudoAuthDialog: React.FC<SudoAuthDialogProps> = ({
             variant="solid"
             color="violet"
             type="submit"
-            disabled={verifying || code.length !== 6}
+            disabled={verifying || code.length !== 6 || !durationValid}
             loading={verifying}
           >
             {t("terminal.sudo_verify_button", "验证")}

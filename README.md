@@ -46,6 +46,9 @@ npm run build
 
 ## 主题相关
 
+终端 2FA 的自定义分钟／小时信任时间与留空每次验证规则见
+[终端验证](./docs/terminal-auth.md)。
+
 OpenCode 等全屏程序的文字选择、复制快捷键与右键行为见
 [Web 终端复制](./docs/terminal-copy.md)。
 

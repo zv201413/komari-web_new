@@ -1084,8 +1084,12 @@
     "reconnecting": "端末セッションに再接続しています…",
     "title": "ターミナル",
     "sudo_description": "認証はこのサーバーの端末のみを許可します。信頼期間は現在のブラウザーのログインセッションでこのサーバーにのみ適用されます。",
-    "sudo_duration_1h": "このサーバーを 1 時間信頼",
-    "sudo_duration_24h": "このサーバーを 24 時間信頼"
+    "sudo_duration_label": "信頼期間（任意）",
+    "sudo_duration_placeholder": "空欄なら毎回認証",
+    "sudo_duration_unit": "時間の単位",
+    "sudo_duration_minutes": "分",
+    "sudo_duration_hours": "時間",
+    "sudo_duration_help": "空欄の場合、新しい端末接続ごとに認証します。正の整数を入力すると、指定した期間このサーバーを信頼します。"
   },
   "market": {
     "add_source": "ソースを追加",
