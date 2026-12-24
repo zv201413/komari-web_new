@@ -1,4 +1,4 @@
-const retentionMs = 5 * 60_000;
+const defaultRetentionMs = 30 * 60_000;
 
 export interface TerminalConnection {
   readonly readyState: number;
@@ -14,6 +14,9 @@ interface TerminalCallbacks {
 }
 
 export function connectTerminal(initialURL: string, callbacks: TerminalCallbacks): TerminalConnection {
+  let retentionMs = defaultRetentionMs;
+  const customMinutes = Number(new URLSearchParams(window.location.search).get("retention_minutes"));
+  if (Number.isInteger(customMinutes) && customMinutes >= 1 && customMinutes <= 1440) { const url = new URL(initialURL); url.searchParams.set("retention_seconds", String(customMinutes * 60)); initialURL = url.toString(); retentionMs = customMinutes * 60_000; }
   let socket: WebSocket | null = null;
   let requestID: string | undefined;
   let waiting = false;
@@ -89,6 +92,7 @@ export function connectTerminal(initialURL: string, callbacks: TerminalCallbacks
         const message = parseControl(event.data);
         if (message?.type === "assigned" && typeof message.request_id === "string") {
           requestID = message.request_id;
+          if (typeof message.retention_seconds === "number" && message.retention_seconds >= 60 && message.retention_seconds <= 86400) retentionMs = message.retention_seconds * 1000;
           negotiated = true;
           return;
         }
@@ -140,7 +144,7 @@ export function connectTerminal(initialURL: string, callbacks: TerminalCallbacks
   };
 }
 
-function parseControl(data: string): { type: string; request_id?: unknown } | undefined {
+function parseControl(data: string): { type: string; request_id?: unknown; retention_seconds?: unknown } | undefined {
   try {
     const value = JSON.parse(data);
     if (value && typeof value.type === "string") return value;

@@ -32,6 +32,7 @@ async function removeClient(uuid: string) {
 type InstallOptions = {
   nat64: boolean;
   disableWebSsh: boolean;
+  cgroupCPU: boolean;
   disableAutoUpdate: boolean;
   ignoreUnsafeCert: boolean;
   checkNatType: boolean;
@@ -50,6 +51,7 @@ export function ActionsCell({ row }: { row: Row<z.infer<typeof schema>> }) {
   const [installOptions, setInstallOptions] = React.useState<InstallOptions>({
     nat64: true,
     disableWebSsh: false,
+ cgroupCPU: false,
     disableAutoUpdate: false,
     ignoreUnsafeCert: false,
     checkNatType: false,
@@ -70,6 +72,7 @@ export function ActionsCell({ row }: { row: Row<z.infer<typeof schema>> }) {
     const args: string[] = ["-e", host, "-t", token];
     // 根据安装选项生成参数
     args.push(...nat64InstallArgs(installOptions.nat64, selectedPlatform));
+    if (installOptions.cgroupCPU) { args.push("--cgroup-cpu"); }
     if (installOptions.disableWebSsh) {
       args.push("--disable-web-ssh");
     }
@@ -216,7 +219,8 @@ export function ActionsCell({ row }: { row: Row<z.infer<typeof schema>> }) {
                 {t("admin.nodeTable.installOptions", "安装选项")}
               </label>
               <div className="grid grid-cols-2 gap-2">
-                <Flex gap="2">
+                <Flex gap="2" align="center"><label className="flex items-center gap-2 text-sm"><Checkbox checked={installOptions.cgroupCPU} onCheckedChange={(value) => setInstallOptions((prev) => ({ ...prev, cgroupCPU: Boolean(value) }))} />{t("admin.nodeTable.cgroupCPU", "容器 CPU 统计（PVE / LXC）")}</label></Flex>
+              <Flex gap="2">
                   <Checkbox
                     checked={installOptions.disableWebSsh}
                     onCheckedChange={(checked) => {

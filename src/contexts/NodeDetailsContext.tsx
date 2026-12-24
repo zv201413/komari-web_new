@@ -15,6 +15,7 @@ export type NodeDetail = {
   connection_source_ip?: string;
   ip_trust_eligible?: boolean;
   trust_login_ip?: boolean;
+  terminal_2fa_required?: boolean;
   region: string;
   mem_total: number;
   swap_total: number;

@@ -91,6 +91,7 @@ import {
 import { useSettings } from "@/lib/api";
 import { SelectOrInput } from "@/components/ui/select-or-input";
 import { NodeConnectionInfo } from "@/components/admin/NodeConnectionInfo";
+import { Terminal2FACell } from "@/components/admin/NodeTable/Terminal2FACell";
 import { TrustLoginIPCell } from "@/components/admin/NodeTable/TrustLoginIPCell";
 import { NodeIPTrustControl } from "@/components/admin/NodeIPTrustControl";
 import { NodeIPTrustProvider } from "@/contexts/NodeIPTrustContext";
@@ -196,6 +197,7 @@ const EmptyNodesGuide = () => {
 type AutoDiscoveryInstallOptions = {
   nat64: boolean;
   disableWebSsh: boolean;
+  cgroupCPU: boolean;
   disableAutoUpdate: boolean;
   ignoreUnsafeCert: boolean;
   memoryIncludeCache: boolean;
@@ -229,6 +231,7 @@ const AutoDiscoverySection = ({
     React.useState<AutoDiscoveryInstallOptions>({
       nat64: true,
       disableWebSsh: false,
+ cgroupCPU: false,
       disableAutoUpdate: false,
       ignoreUnsafeCert: false,
       memoryIncludeCache: false,
@@ -267,6 +270,7 @@ const AutoDiscoverySection = ({
     })();
     const args: string[] = ["-e", host, "--auto-discovery", adKey];
     args.push(...nat64InstallArgs(installOptions.nat64, selectedPlatform));
+    if (installOptions.cgroupCPU) { args.push("--cgroup-cpu"); }
     if (installOptions.disableWebSsh) {
       args.push("--disable-web-ssh");
     }
@@ -497,7 +501,8 @@ const AutoDiscoverySection = ({
       {showOptions && (
         <Flex direction="column" gap="2">
           <div className="grid grid-cols-2 gap-2">
-            <Flex gap="2" align="center">
+            <Flex gap="2" align="center"><label className="flex items-center gap-2 text-sm"><Checkbox checked={installOptions.cgroupCPU} onCheckedChange={(value) => setInstallOptions((prev) => ({ ...prev, cgroupCPU: Boolean(value) }))} />{t("admin.nodeTable.cgroupCPU", "容器 CPU 统计（PVE / LXC）")}</label></Flex>
+              <Flex gap="2" align="center">
               <Checkbox
                 checked={installOptions.disableWebSsh}
                 onCheckedChange={(checked) =>
@@ -1083,6 +1088,7 @@ const SortableRow = ({
 }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: node.uuid });
+  const { updateNode } = useNodeDetails();
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const style = {
@@ -1204,6 +1210,7 @@ const SortableRow = ({
       <TableCell>
         <TrustLoginIPCell node={node} />
       </TableCell>
+      <TableCell><Terminal2FACell node={node} onSaved={(required) => updateNode(node.uuid, { terminal_2fa_required: required })} /></TableCell>
       <TableCell>
         <ActionButtons node={node} settings={settings} />
       </TableCell>
@@ -1331,6 +1338,7 @@ const NodeTable = ({
               <TableHead>{t("admin.nodeEdit.remark")}</TableHead>
               <TableHead>{t("admin.nodeTable.billing")}</TableHead>
               <TableHead>{t("admin.nodeTable.trustLoginIP")}</TableHead>
+              <TableHead>{t("terminal.policy.title", "终端二次验证")}</TableHead>
               <TableHead></TableHead>
             </TableRow>
           </TableHeader>
@@ -1513,6 +1521,7 @@ function SignInButton({ node }: { node: NodeDetail }) {
 type InstallOptions = {
   nat64: boolean;
   disableWebSsh: boolean;
+  cgroupCPU: boolean;
   disableAutoUpdate: boolean;
   ignoreUnsafeCert: boolean;
   memoryIncludeCache: boolean;
@@ -1534,6 +1543,7 @@ function GenerateCommandButton({ node, settings }: { node: NodeDetail, settings:
   const [installOptions, setInstallOptions] = React.useState<InstallOptions>({
     nat64: true,
     disableWebSsh: false,
+ cgroupCPU: false,
     disableAutoUpdate: false,
     ignoreUnsafeCert: false,
     memoryIncludeCache: false,
@@ -1585,6 +1595,7 @@ function GenerateCommandButton({ node, settings }: { node: NodeDetail, settings:
     let args = ["-e", host, "-t", token];
     // 根据安装选项生成参数
     args.push(...nat64InstallArgs(installOptions.nat64, selectedPlatform));
+    if (installOptions.cgroupCPU) { args.push("--cgroup-cpu"); }
     if (installOptions.disableWebSsh) {
       args.push("--disable-web-ssh");
     }
@@ -1783,6 +1794,7 @@ function GenerateCommandButton({ node, settings }: { node: NodeDetail, settings:
               {t("admin.nodeTable.installOptions", "安装选项")}
             </label>
             <div className="grid grid-cols-2 gap-2">
+              <Flex gap="2" align="center"><label className="flex items-center gap-2 text-sm"><Checkbox checked={installOptions.cgroupCPU} onCheckedChange={(value) => setInstallOptions((prev) => ({ ...prev, cgroupCPU: Boolean(value) }))} />{t("admin.nodeTable.cgroupCPU", "容器 CPU 统计（PVE / LXC）")}</label></Flex>
               <Flex gap="2" align="center">
                 <Checkbox
                   checked={installOptions.disableWebSsh}

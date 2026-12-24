@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Terminal2FACell } from "./NodeTable/Terminal2FACell";
 import { NodeConnectionInfo } from "./NodeConnectionInfo";
 import {
   DndContext,
@@ -147,6 +148,11 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     accessorKey: "version",
     header: t("admin.nodeTable.clientVersion"),
     cell: ({ row }) => <div className="w-32">{row.getValue("version")}</div>,
+  },
+  {
+    accessorKey: "terminal_2fa_required",
+    header: t("terminal.policy.title", "终端二次验证"),
+    cell: ({ row }) => <LegacyTerminalPolicyCell node={row.original} />,
   },
   {
     id: "actions",
@@ -473,4 +479,9 @@ export function DataTable() {
       </DataTableRefreshContext.Provider>
     </div>
   );
+}
+
+function LegacyTerminalPolicyCell({ node }: { node: z.infer<typeof schema> }) {
+ const refresh = React.useContext(DataTableRefreshContext);
+ return <Terminal2FACell node={node} onSaved={() => refresh?.()} />;
 }

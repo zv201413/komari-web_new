@@ -57,7 +57,8 @@
     "unknown_error": "Unknown error",
     "upload_backup": "Upload backup",
     "upload_failed": "Failed to upload, only `.zip` are allowed",
-    "upload_success": "Upload success"
+    "upload_success": "Upload success",
+    "bind_confirm": "Confirm to continue to your identity provider and link the account."
   },
   "admin": {
     "nodeDetail": {
@@ -192,7 +193,8 @@
       "connectionUnverifiedTip": "No live connection source is available to verify. Node IP trust cannot be enabled yet.",
       "trustSuspended": "Trust suspended",
       "nat64Option": "Third-party DNS64/NAT64 compatibility (on by default)",
-      "nat64OptionTip": "Use system DNS first; try nat64.net {{dns}} only after lookup or connection failure to reach IPv4 dashboards from IPv6-only nodes. Uncheck to disable the fallback; system DNS is unchanged."
+      "nat64OptionTip": "Use system DNS first; try nat64.net {{dns}} only after lookup or connection failure to reach IPv4 dashboards from IPv6-only nodes. Uncheck to disable the fallback; system DNS is unchanged.",
+      "cgroupCPU": "Container CPU accounting (PVE / LXC)"
     },
     "notification": {
       "expire_enable": "Enable Expiration Reminder",
@@ -1076,6 +1078,23 @@
       "remove_success": "IP removed from whitelist",
       "ip_required": "IP address is required",
       "confirm_target": "Confirm operation on IP: {{ip}}"
+    },
+    "trusted_domains": {
+      "title": "Trusted IPs / domains",
+      "description": "Resolve a domain to preview IPv4 / IPv6, then confirm login trust. Resolve and confirm again after DNS changes. Account credentials are still required.",
+      "input": "IP or domain",
+      "placeholder": "Enter an IP or domain, such as node.example.com",
+      "resolve": "Resolve and add",
+      "domain": "Domain",
+      "refresh": "Resolve again",
+      "confirmed": "Confirmed addresses",
+      "no_records": "No records",
+      "old": "Current addresses",
+      "new": "Newly resolved addresses",
+      "update": "Confirm updated addresses",
+      "confirm": "Confirm trusted address",
+      "remove_hint": "Revoke this entry only. Other trust sources for the same IP remain active.",
+      "confirm_hint": "Trust only these confirmed addresses. DNS changes do not automatically grant trust."
     }
   },
   "status_settings": "Status Settings",
@@ -1100,7 +1119,20 @@
     "sudo_code_placeholder": "6-digit code",
     "sudo_verify_button": "Verify",
     "sudo_invalid_code": "Invalid or expired code",
-    "sudo_expired": "Sudo token expired, please re-verify"
+    "sudo_expired": "Sudo token expired, please re-verify",
+    "policy": {
+      "title": "Terminal verification",
+      "setup": "Set up an authenticator in Account settings first",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "disable": "Disable verification for this node",
+      "disable_hint": "Verify once to disable. Future terminal access to this node will not ask for a code."
+    },
+    "retention": {
+      "title": "Terminal retention after disconnection (minutes)",
+      "description": "Default: 30 minutes. Choose 1–1440 minutes for new terminals. This is separate from verification trust duration.",
+      "invalid": "Enter a whole number from 1 to 1440"
+    }
   },
   "market": {
     "add_source": "Add source",

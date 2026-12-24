@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button, Code, Flex, Text, TextField, Dialog } from "@radix-ui/themes";
+import { Button, Code, Flex, Text, TextField } from "@radix-ui/themes";
 import {
   updateSettingsWithToast,
   useSettings,
@@ -24,10 +24,6 @@ export default function GeneralSettings() {
   const [geoip_testResult, setGeoipTestResult] = React.useState<string | null>(
     null
   );
-  const [showDisableDialog, setShowDisableDialog] = React.useState(false);
-  const [sudoDisableCode, setSudoDisableCode] = React.useState("");
-  const [disablePromise, setDisablePromise] = React.useState<{resolve: () => void, reject: () => void} | null>(null);
-  const [verifying, setVerifying] = React.useState(false);
   if (loading) {
     return <Loading text="creeper?" />;
   }
@@ -36,32 +32,6 @@ export default function GeneralSettings() {
     return <Text color="red">{error}</Text>;
   }
 
-  const handleDisableSudo = async () => {
-    if (verifying || sudoDisableCode.length !== 6) return;
-    setVerifying(true);
-    try {
-      const res = await fetch("/api/admin/settings", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-2FA-Code": sudoDisableCode,
-        },
-        body: JSON.stringify({ sudo_2fa_required: false }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || data.error || "Failed to save");
-      toast.success(t("settings.settings_saved", "保存成功"));
-      if (disablePromise) disablePromise.resolve();
-      setShowDisableDialog(false);
-      setSudoDisableCode("");
-      setDisablePromise(null);
-    } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Failed to save");
-    } finally {
-      setVerifying(false);
-    }
-  };
-
   return (
     <>
       <SettingCardLabel>
@@ -69,21 +39,7 @@ export default function GeneralSettings() {
       </SettingCardLabel>
       <ApiCard settings={settings} />
       <label className="text-xl font-bold">{t("settings.security.title", "安全配置")}</label>
-      <SettingCardSwitch
-        title={t("settings.sudo_2fa.title", "终端 Sudo 二次验证")}
-        description={t("settings.sudo_2fa.description", "开启后，访问服务器终端前将强制要求输入管理员的 2FA 动态码")}
-        defaultChecked={settings.sudo_2fa_required}
-        onChange={async (checked) => {
-          if (checked) {
-            await updateSettingsWithToast({ sudo_2fa_required: true }, t);
-          } else {
-            return new Promise<void>((resolve, reject) => {
-              setDisablePromise({ resolve, reject });
-              setShowDisableDialog(true);
-            });
-          }
-        }}
-      />
+      <TerminalRetentionSetting minutes={settings.terminal_retention_minutes ?? 30} />
       <label className="text-xl font-bold">{t("settings.geoip.title")}</label>
       <SettingCardSwitch
         title={t("settings.geoip.enable_title")}
@@ -165,50 +121,7 @@ export default function GeneralSettings() {
       </SettingCardCollapse>
       <SettingCardLabel>{t("settings.database.title")}</SettingCardLabel>
       <DatabaseMaintenanceCard />
-      <Dialog.Root open={showDisableDialog} onOpenChange={(open) => {
-        if (!open) {
-          if (disablePromise) disablePromise.reject();
-          setShowDisableDialog(false);
-          setSudoDisableCode("");
-          setDisablePromise(null);
-        }
-      }}>
-        <Dialog.Content>
-          <Dialog.Title>{t("settings.sudo_2fa.disable_title", "关闭终端 Sudo 验证")}</Dialog.Title>
-          <Dialog.Description>
-            {t("settings.sudo_2fa.disable_desc", "为了安全起见，关闭此功能需要验证您的 6 位身份验证器动态码。")}
-          </Dialog.Description>
-          <form onSubmit={(event) => {
-            event.preventDefault();
-            void handleDisableSudo();
-          }}>
-          <Flex direction="column" gap="3" mt="4">
-            <TextField.Root
-              placeholder="000000"
-              value={sudoDisableCode}
-              onChange={(e) => setSudoDisableCode(e.target.value)}
-              maxLength={6}
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              disabled={verifying}
-            />
-            <Flex gap="3" justify="end">
-              <Button type="button" variant="soft" color="gray" onClick={() => {
-                if (disablePromise) disablePromise.reject();
-                setShowDisableDialog(false);
-                setSudoDisableCode("");
-                setDisablePromise(null);
-              }}>
-                {t("common.cancel", "取消")}
-              </Button>
-              <Button data-enter-submit type="submit" disabled={verifying || sudoDisableCode.length !== 6}>
-                {t("common.confirm", "确认")}
-              </Button>
-            </Flex>
-          </Flex>
-          </form>
-        </Dialog.Content>
-      </Dialog.Root>
+
     </>
   );
 }
@@ -283,3 +196,15 @@ const ApiCard = ({ settings }: { settings: SettingsResponse }) => {
     </SettingCardShortTextInput>
   );
 };
+
+function TerminalRetentionSetting({ minutes }: { minutes: number }) {
+ const { t } = useTranslation();
+ const [value, setValue] = React.useState(String(minutes));
+ React.useEffect(() => setValue(String(minutes)), [minutes]);
+ return <SettingCardShortTextInput title={t("terminal.retention.title", "终端断线保留时间（分钟）")}
+  description={t("terminal.retention.description", "默认 30 分钟，可设置 1–1440 分钟，对新建终端生效。断线保留与验证码信任时长分别设置。")}
+  value={value} onChange={(event) => setValue(event.target.value)} OnSave={async (text) => {
+   const n = Number(text); if (!Number.isInteger(n) || n < 1 || n > 1440) { toast.error(t("terminal.retention.invalid", "请输入 1–1440 的整数")); return; }
+   await updateSettingsWithToast({ terminal_retention_minutes: n }, t);
+  }} />;
+}

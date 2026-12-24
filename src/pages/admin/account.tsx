@@ -1,4 +1,5 @@
 import React from "react";
+import { OAuthBindingButton } from "@/components/admin/OAuthBindingButton";
 
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -20,7 +21,7 @@ const Account = () => {
 
 const AccountContent = () => {
   const { t } = useTranslation();
-  const { account, loading, error, refresh } = useAccount();
+  const { account, loading, error } = useAccount();
   const [usernameSaving, setUsernameSaving] = React.useState(false);
   const [passwordSaving, setPasswordSaving] = React.useState(false);
   const [passwordTwoFa, setPasswordTwoFa] = React.useState("");
@@ -158,33 +159,6 @@ const AccountContent = () => {
     }
   }
   
-  const handleSSOAuth = async () => {
-    try {
-      const ssoInfo = getSSOInfo();
-      if (ssoInfo?.isBound) {
-        // 解绑SSO
-        const response = await fetch("/api/admin/oauth2/unbind", {
-          method: "POST",
-        });
-
-        if (response.ok) {
-          toast.success(t("account_settings.unbind_sso_success", { provider: getSSODisplayName(ssoInfo.platform) }));
-          refresh(); // 刷新用户信息
-        } else {
-          const error = await response.json();
-          toast.error(t("account_settings.unbind_sso_failed", { 
-            provider: getSSODisplayName(ssoInfo.platform),
-            error: error.message || t("account_settings.unknown_error")
-          }));
-        }
-      } else {
-        window.location.href = "/api/admin/oauth2/bind";
-      }
-    } catch (error) {
-      console.error("处理SSO认证失败:", error);
-      toast.error(t("account_settings.sso_auth_failed"));
-    }
-  };
   return (
     <Flex gap="4" direction="column" align="start">
       <Flex gap="4" direction="row" className="p-4" wrap="wrap">
@@ -302,38 +276,7 @@ const AccountContent = () => {
                       )}
                     </p>
                   </div>
-                  <div>
-                    {ssoInfo?.isBound ? (
-                      <Dialog.Root>
-                        <Dialog.Trigger>
-                          <Button>{t("account_settings.unbind_sso", { provider: displayName })}</Button>
-                        </Dialog.Trigger>
-                        <Dialog.Content>
-                          <Dialog.Title>
-                            {t("account_settings.confirm_unbind")}
-                          </Dialog.Title>
-                          <Dialog.Description>
-                            {t("account_settings.unbind_sso_warning", { provider: displayName })}
-                          </Dialog.Description>
-                          <Flex gap="2" justify="end" className="mt-4">
-                            <Dialog.Close>
-                              <Button variant="soft">
-                                {t("account_settings.cancel")}
-                              </Button>
-                            </Dialog.Close>
-                            <Button data-enter-submit color="red" onClick={handleSSOAuth}>
-                              {t("account_settings.confirm_unbind")}
-                            </Button>
-                          </Flex>
-                        </Dialog.Content>
-                      </Dialog.Root>
-                    ) : (
-                      <Button onClick={handleSSOAuth}>
-                        <User className="size-4" />
-                        {t("account_settings.bind_sso")}
-                      </Button>
-                    )}
-                  </div>
+                  <div><OAuthBindingButton bound={Boolean(ssoInfo?.isBound)} provider={displayName} /></div>
                 </>
               );
             })()}

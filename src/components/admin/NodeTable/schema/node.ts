@@ -10,6 +10,7 @@ export interface ClientFormData {
 
 export const schema = z.object({
   uuid: z.string(),
+  terminal_2fa_required: z.boolean().optional(),
   name: z.string(),
   cpu_name: z.string().optional(),
   arch: z.string().optional(),

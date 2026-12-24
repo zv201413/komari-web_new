@@ -57,7 +57,8 @@
     "unknown_error": "未知错误",
     "upload_backup": "上传服务器数据备份",
     "upload_failed": "上传失败，仅支持`.zip`格式",
-    "upload_success": "上传成功"
+    "upload_success": "上传成功",
+    "bind_confirm": "确认后前往身份提供商完成账户绑定。"
   },
   "admin": {
     "nodeDetail": {
@@ -203,7 +204,8 @@
       "trustLoginIPLabel": "信任 {{name}} 的来源 IP",
       "trustLoginIPTip": "仅当列表中的节点 IP 与在线连接来源一致时免除登录验证码；账号密码、终端及敏感操作仍需验证。",
       "trustLoginIPWarning": "验证后可逐台设置 IP 信任。只有列表中可见且与在线连接来源一致的公网 IP 可免登录 2FA；未显示的 NAT64／代理出口不会被信任。仍需账号密码，终端另行验证。",
-      "trustSuspended": "信任暂停"
+      "trustSuspended": "信任暂停",
+      "cgroupCPU": "容器 CPU 统计（PVE / LXC）"
     },
     "notification": {
       "expire_enable": "是否启用过期提醒",
@@ -1188,6 +1190,23 @@
       "transparent_background": "透明背景",
       "transparent_hint": "仅在容器背景也透明时启用透明效果。",
       "transparent_theme_hint": "主题背景仍然不透明，请改用 rgba(...) 或 hsla(...)。"
+    },
+    "trusted_domains": {
+      "title": "信任 IP / 域名",
+      "description": "域名先解析并展示 IPv4 / IPv6，确认后加入登录信任。DNS 地址变化时重新解析并确认更新。仍需账号密码登录。",
+      "input": "IP 或域名",
+      "placeholder": "输入 IP 或域名，例如 node.example.com",
+      "resolve": "解析并添加",
+      "domain": "域名",
+      "refresh": "重新解析",
+      "confirmed": "已确认的解析地址",
+      "no_records": "无记录",
+      "old": "当前地址",
+      "new": "本次解析地址",
+      "update": "确认更新域名地址",
+      "confirm": "确认添加信任地址",
+      "remove_hint": "仅撤销此条目的信任；相同 IP 的其他授权来源继续生效。",
+      "confirm_hint": "仅信任本次确认的地址；解析结果不自动跟随 DNS 变化。"
     }
   },
   "status_settings": "状态显示设置",
@@ -1212,7 +1231,20 @@
     "sudo_invalid_code": "验证码错误或已过期",
     "sudo_title": "需要 2FA 验证",
     "sudo_verify_button": "验证",
-    "title": "终端"
+    "title": "终端",
+    "policy": {
+      "title": "终端二次验证",
+      "setup": "请先在账户设置中配置身份验证器",
+      "enabled": "已开启",
+      "disabled": "已关闭",
+      "disable": "关闭此节点的终端二次验证",
+      "disable_hint": "验证一次后关闭；之后进入此节点终端无需验证码。"
+    },
+    "retention": {
+      "title": "终端断线保留时间（分钟）",
+      "description": "默认 30 分钟，可设置 1–1440 分钟，对新建终端生效。断线保留与验证码信任时长分别设置。",
+      "invalid": "请输入 1–1440 的整数"
+    }
   },
   "theme": {
     "active": "当前使用",
