@@ -30,6 +30,7 @@
     "title": "账户"
   },
   "account_settings": {
+    "bind_confirm": "确认后前往身份提供商完成账户绑定。",
     "bind_github": "绑定GitHub账户",
     "bind_sso": "绑定外部账户",
     "cancel": "取消",
@@ -57,8 +58,7 @@
     "unknown_error": "未知错误",
     "upload_backup": "上传服务器数据备份",
     "upload_failed": "上传失败，仅支持`.zip`格式",
-    "upload_success": "上传成功",
-    "bind_confirm": "确认后前往身份提供商完成账户绑定。"
+    "upload_success": "上传成功"
   },
   "admin": {
     "nodeDetail": {
@@ -122,6 +122,7 @@
       "billingCycleTips": "<b>计费周期规则</b><br/> <br/> <b>按预设周期 (日历续费)</b><br/> 当输入的天数与预设方案（如月付、季付、年付）的数值相近时，将按对应的 <b>日历周期</b> 续费。<br/> - 常用数值: 30 (月), 92 (季), 365 (年), 730 (两年) 等。<br/> - 示例：输入 30，服务从3月15日续费，新的到期日为 4月15日。<br/> <br/> <b>按自定义天数</b><br/> 当输入其他天数时（如 7, 45, 100），将严格按 天数 续费。<br/> - 示例：输入 45，服务从3月15日续费，新的到期日为 4月29日 (45天后)。<br/> <br/> <b>一次性付费</b><br/> 输入 -1 表示一次性付费。",
       "cancel": "取消",
       "cannotUndo": "这个操作将无法恢复！",
+      "cgroupCPU": "容器 CPU 统计（PVE / LXC）",
       "checkNatType": "检查 NAT 类型",
       "clientVersion": "客户端版本",
       "confirm": "确认",
@@ -204,8 +205,7 @@
       "trustLoginIPLabel": "信任 {{name}} 的来源 IP",
       "trustLoginIPTip": "仅当列表中的节点 IP 与在线连接来源一致时免除登录验证码；账号密码、终端及敏感操作仍需验证。",
       "trustLoginIPWarning": "验证后可逐台设置 IP 信任。只有列表中可见且与在线连接来源一致的公网 IP 可免登录 2FA；未显示的 NAT64／代理出口不会被信任。仍需账号密码，终端另行验证。",
-      "trustSuspended": "信任暂停",
-      "cgroupCPU": "容器 CPU 统计（PVE / LXC）"
+      "trustSuspended": "信任暂停"
     },
     "notification": {
       "expire_enable": "是否启用过期提醒",
@@ -1110,6 +1110,23 @@
       "title": "单点登录"
     },
     "title": "设置",
+    "trusted_domains": {
+      "confirm": "确认添加信任地址",
+      "confirm_hint": "仅信任本次确认的地址；解析结果不自动跟随 DNS 变化。",
+      "confirmed": "已确认的解析地址",
+      "description": "域名先解析并展示 IPv4 / IPv6，确认后加入登录信任。DNS 地址变化时重新解析并确认更新。仍需账号密码登录。",
+      "domain": "域名",
+      "input": "IP 或域名",
+      "new": "本次解析地址",
+      "no_records": "无记录",
+      "old": "当前地址",
+      "placeholder": "输入 IP 或域名，例如 node.example.com",
+      "refresh": "重新解析",
+      "remove_hint": "仅撤销此条目的信任；相同 IP 的其他授权来源继续生效。",
+      "resolve": "解析并添加",
+      "title": "信任 IP / 域名",
+      "update": "确认更新域名地址"
+    },
     "trusted_ips": {
       "add": "添加",
       "add_success": "IP 已加入白名单",
@@ -1190,23 +1207,6 @@
       "transparent_background": "透明背景",
       "transparent_hint": "仅在容器背景也透明时启用透明效果。",
       "transparent_theme_hint": "主题背景仍然不透明，请改用 rgba(...) 或 hsla(...)。"
-    },
-    "trusted_domains": {
-      "title": "信任 IP / 域名",
-      "description": "域名先解析并展示 IPv4 / IPv6，确认后加入登录信任。DNS 地址变化时重新解析并确认更新。仍需账号密码登录。",
-      "input": "IP 或域名",
-      "placeholder": "输入 IP 或域名，例如 node.example.com",
-      "resolve": "解析并添加",
-      "domain": "域名",
-      "refresh": "重新解析",
-      "confirmed": "已确认的解析地址",
-      "no_records": "无记录",
-      "old": "当前地址",
-      "new": "本次解析地址",
-      "update": "确认更新域名地址",
-      "confirm": "确认添加信任地址",
-      "remove_hint": "仅撤销此条目的信任；相同 IP 的其他授权来源继续生效。",
-      "confirm_hint": "仅信任本次确认的地址；解析结果不自动跟随 DNS 变化。"
     }
   },
   "status_settings": "状态显示设置",
@@ -1216,7 +1216,20 @@
     "disconnect": "连接已断开",
     "no_active_connection": "没有活动连接",
     "paste_failed": "粘贴失败，请按 Ctrl＋Shift＋V 或使用浏览器菜单粘贴。",
+    "policy": {
+      "disable": "关闭此节点的终端二次验证",
+      "disable_hint": "验证一次后关闭；之后进入此节点终端无需验证码。",
+      "disabled": "已关闭",
+      "enabled": "已开启",
+      "setup": "请先在账户设置中配置身份验证器",
+      "title": "终端二次验证"
+    },
     "reconnecting": "正在续接终端会话…",
+    "retention": {
+      "description": "默认 30 分钟，可设置 1–1440 分钟，对新建终端生效。断线保留与验证码信任时长分别设置。",
+      "invalid": "请输入 1–1440 的整数",
+      "title": "终端断线保留时间（分钟）"
+    },
     "select_to_copy": "请先选中文字；OpenCode 等全屏程序中按住 Shift 拖选（macOS 用 Option）。",
     "selection_hint": "Shift＋拖选（macOS：Option）",
     "sudo_code_placeholder": "6 位验证码",
@@ -1231,20 +1244,7 @@
     "sudo_invalid_code": "验证码错误或已过期",
     "sudo_title": "需要 2FA 验证",
     "sudo_verify_button": "验证",
-    "title": "终端",
-    "policy": {
-      "title": "终端二次验证",
-      "setup": "请先在账户设置中配置身份验证器",
-      "enabled": "已开启",
-      "disabled": "已关闭",
-      "disable": "关闭此节点的终端二次验证",
-      "disable_hint": "验证一次后关闭；之后进入此节点终端无需验证码。"
-    },
-    "retention": {
-      "title": "终端断线保留时间（分钟）",
-      "description": "默认 30 分钟，可设置 1–1440 分钟，对新建终端生效。断线保留与验证码信任时长分别设置。",
-      "invalid": "请输入 1–1440 的整数"
-    }
+    "title": "终端"
   },
   "theme": {
     "active": "当前使用",
