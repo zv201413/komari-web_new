@@ -189,7 +189,8 @@
       "connectionUnverifiedTip": "Belum ada sumber koneksi aktif untuk diverifikasi. Kepercayaan IP belum dapat diaktifkan.",
       "trustSuspended": "Kepercayaan ditangguhkan",
       "nat64Option": "Kompatibilitas DNS64/NAT64 pihak ketiga (aktif secara bawaan)",
-      "nat64OptionTip": "Gunakan DNS sistem terlebih dahulu; coba nat64.net {{dns}} hanya setelah resolusi atau koneksi gagal agar node IPv6-only dapat mengakses panel IPv4. Hapus centang untuk menonaktifkan cadangan; DNS sistem tidak diubah."
+      "nat64OptionTip": "Gunakan DNS sistem terlebih dahulu; coba nat64.net {{dns}} hanya setelah resolusi atau koneksi gagal agar node IPv6-only dapat mengakses panel IPv4. Hapus centang untuk menonaktifkan cadangan; DNS sistem tidak diubah.",
+      "cgroupCPU": "Statistik CPU kontainer (PVE / LXC)"
     },
     "notification": {
       "expire_enable": "Aktifkan Pengingat Kedaluwarsa",
@@ -1074,6 +1075,23 @@
       "remove_success": "IP dihapus dari daftar putih",
       "ip_required": "Alamat IP diperlukan",
       "confirm_target": "Konfirmasi operasi pada IP: {{ip}}"
+    },
+    "trusted_domains": {
+      "title": "IP / domain tepercaya",
+      "description": "Resolusi domain untuk menampilkan IPv4 / IPv6, lalu konfirmasi kepercayaan login. Lakukan resolusi dan konfirmasi lagi setelah alamat DNS berubah. Login tetap memerlukan kata sandi akun.",
+      "input": "IP atau domain",
+      "placeholder": "Masukkan IP atau domain, misalnya node.example.com",
+      "resolve": "Resolusi dan tambahkan",
+      "domain": "Domain",
+      "refresh": "Resolusi ulang",
+      "confirmed": "Alamat yang dikonfirmasi",
+      "no_records": "Tidak ada catatan",
+      "old": "Alamat saat ini",
+      "new": "Alamat hasil resolusi baru",
+      "update": "Konfirmasi pembaruan alamat domain",
+      "confirm": "Konfirmasi penambahan alamat tepercaya",
+      "remove_hint": "Cabut kepercayaan untuk entri ini saja. Sumber otorisasi lain untuk IP yang sama tetap berlaku.",
+      "confirm_hint": "Percayai hanya alamat yang dikonfirmasi kali ini. Perubahan DNS tidak diikuti secara otomatis."
     }
   },
   "status_settings": "Pengaturan Status",
@@ -1088,7 +1106,30 @@
     "sudo_duration_unit": "Satuan waktu",
     "sudo_duration_minutes": "Menit",
     "sudo_duration_hours": "Jam",
-    "sudo_duration_help": "Kosongkan untuk memverifikasi setiap koneksi terminal baru; masukkan bilangan bulat positif untuk mempercayai server ini selama durasi yang dipilih."
+    "sudo_duration_help": "Kosongkan untuk memverifikasi setiap koneksi terminal baru; masukkan bilangan bulat positif untuk mempercayai server ini selama durasi yang dipilih.",
+    "policy": {
+      "title": "Verifikasi terminal",
+      "setup": "Siapkan aplikasi autentikator di pengaturan Akun terlebih dahulu",
+      "enabled": "Aktif",
+      "disabled": "Nonaktif",
+      "disable": "Nonaktifkan verifikasi terminal untuk node ini",
+      "disable_hint": "Verifikasi sekali untuk menonaktifkan. Akses terminal berikutnya ke node ini tidak akan meminta kode."
+    },
+    "retention": {
+      "title": "Waktu penyimpanan terminal setelah terputus (menit)",
+      "description": "Default: 30 menit. Pilih 1–1440 menit untuk terminal baru. Pengaturan ini terpisah dari durasi kepercayaan verifikasi.",
+      "invalid": "Masukkan bilangan bulat dari 1 hingga 1440"
+    },
+    "copy_selection": "Salin pilihan",
+    "select_to_copy": "Pilih teks terlebih dahulu. Tahan Shift saat menyeret dalam aplikasi layar penuh seperti OpenCode (Option di macOS).",
+    "selection_hint": "Shift＋seret untuk memilih (macOS: Option)",
+    "copy_failed": "Gagal menyalin. Izinkan akses papan klip browser, atau gunakan Ctrl/Shift＋klik kanan untuk menyalin melalui menu browser.",
+    "paste_failed": "Gagal menempel. Gunakan Ctrl＋Shift＋V atau menu tempel browser.",
+    "sudo_code_placeholder": "Kode 6 digit",
+    "sudo_expired": "Token Sudo kedaluwarsa, verifikasi ulang",
+    "sudo_invalid_code": "Kode tidak valid atau kedaluwarsa",
+    "sudo_title": "Verifikasi 2FA diperlukan",
+    "sudo_verify_button": "Verifikasi"
   },
   "market": {
     "add_source": "Tambah sumber",

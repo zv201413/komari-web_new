@@ -189,7 +189,8 @@
       "connectionUnverifiedTip": "検証できるオンライン接続元がないため、IP 信頼を有効にできません。",
       "trustSuspended": "信頼を一時停止",
       "nat64Option": "外部 DNS64/NAT64 互換機能（既定で有効）",
-      "nat64OptionTip": "システム DNS を優先し、名前解決または接続に失敗した場合のみ nat64.net の {{dns}} を試します。IPv6-only ノードから IPv4 パネルへの接続を補助します。チェックを外すとフォールバックを無効にします。システム DNS は変更しません。"
+      "nat64OptionTip": "システム DNS を優先し、名前解決または接続に失敗した場合のみ nat64.net の {{dns}} を試します。IPv6-only ノードから IPv4 パネルへの接続を補助します。チェックを外すとフォールバックを無効にします。システム DNS は変更しません。",
+      "cgroupCPU": "コンテナのCPU統計（PVE / LXC）"
     },
     "notification": {
       "expire_enable": "期限切れ通知を有効にしますか",
@@ -1075,6 +1076,23 @@
       "remove_success": "IP をホワイトリストから削除しました",
       "ip_required": "IP アドレスを入力してください",
       "confirm_target": "IP に対する操作を確認: {{ip}}"
+    },
+    "trusted_domains": {
+      "title": "信頼するIP / ドメイン",
+      "description": "ドメインを名前解決してIPv4 / IPv6を表示し、確認後にログイン元として信頼します。DNSアドレスが変わった場合は再度名前解決して更新を確認してください。ログインにはアカウントのパスワードが必要です。",
+      "input": "IPまたはドメイン",
+      "placeholder": "IPまたはドメインを入力（例：node.example.com）",
+      "resolve": "名前解決して追加",
+      "domain": "ドメイン",
+      "refresh": "再度名前解決",
+      "confirmed": "確認済みアドレス",
+      "no_records": "レコードなし",
+      "old": "現在のアドレス",
+      "new": "今回取得したアドレス",
+      "update": "ドメインのアドレス更新を確認",
+      "confirm": "信頼するアドレスの追加を確認",
+      "remove_hint": "この項目の信頼のみを解除します。同じIPの他の承認元は引き続き有効です。",
+      "confirm_hint": "今回確認したアドレスのみを信頼します。DNSの変更には自動で追従しません。"
     }
   },
   "status_settings": "ステータス表示設定",
@@ -1089,7 +1107,30 @@
     "sudo_duration_unit": "時間の単位",
     "sudo_duration_minutes": "分",
     "sudo_duration_hours": "時間",
-    "sudo_duration_help": "空欄の場合、新しい端末接続ごとに認証します。正の整数を入力すると、指定した期間このサーバーを信頼します。"
+    "sudo_duration_help": "空欄の場合、新しい端末接続ごとに認証します。正の整数を入力すると、指定した期間このサーバーを信頼します。",
+    "policy": {
+      "title": "ターミナル認証",
+      "setup": "先にアカウント設定で認証アプリを設定してください",
+      "enabled": "有効",
+      "disabled": "無効",
+      "disable": "このノードのターミナル認証を無効にする",
+      "disable_hint": "一度認証して無効にします。以降、このノードのターミナルでは認証コードを要求しません。"
+    },
+    "retention": {
+      "title": "切断後のターミナル保持時間（分）",
+      "description": "既定は30分です。新しいターミナルに適用する時間を1～1440分で設定できます。認証の信頼期間とは別の設定です。",
+      "invalid": "1～1440の整数を入力してください"
+    },
+    "copy_selection": "選択範囲をコピー",
+    "select_to_copy": "先に文字を選択してください。OpenCodeなどの全画面アプリではShiftを押しながらドラッグします（macOSではOption）。",
+    "selection_hint": "Shift＋ドラッグで選択（macOS：Option）",
+    "copy_failed": "コピーできません。ブラウザーのクリップボードアクセスを許可するか、Ctrl/Shift＋右クリックでブラウザーのメニューからコピーしてください。",
+    "paste_failed": "貼り付けできません。Ctrl＋Shift＋Vまたはブラウザーの貼り付けメニューを使用してください。",
+    "sudo_code_placeholder": "6桁の認証コード",
+    "sudo_expired": "Sudoトークンの期限が切れました。再認証してください",
+    "sudo_invalid_code": "認証コードが無効または期限切れです",
+    "sudo_title": "2FA認証が必要です",
+    "sudo_verify_button": "認証"
   },
   "market": {
     "add_source": "ソースを追加",

@@ -189,7 +189,8 @@
       "connectionUnverifiedTip": "尚無線上連線來源可驗證，暫不能開啟節點 IP 信任。",
       "trustSuspended": "信任暫停",
       "nat64Option": "第三方 DNS64/NAT64 相容（預設開啟）",
-      "nat64OptionTip": "優先使用系統 DNS；解析或連線失敗後嘗試 nat64.net 的 {{dns}}，協助 IPv6-only 節點連接 IPv4 面板。取消勾選即關閉備用路徑，不修改系統 DNS。"
+      "nat64OptionTip": "優先使用系統 DNS；解析或連線失敗後嘗試 nat64.net 的 {{dns}}，協助 IPv6-only 節點連接 IPv4 面板。取消勾選即關閉備用路徑，不修改系統 DNS。",
+      "cgroupCPU": "容器 CPU 統計（PVE / LXC）"
     },
     "notification": {
       "expire_enable": "是否啟用過期提醒",
@@ -1073,6 +1074,23 @@
       "remove_success": "IP 已從白名單移除",
       "ip_required": "請輸入 IP 位址",
       "confirm_target": "確認操作 IP: {{ip}}"
+    },
+    "trusted_domains": {
+      "title": "信任 IP / 網域",
+      "description": "先解析網域並顯示 IPv4 / IPv6，確認後加入登入信任。DNS 位址變更時重新解析並確認更新。仍需帳戶密碼登入。",
+      "input": "IP 或網域",
+      "placeholder": "輸入 IP 或網域，例如 node.example.com",
+      "resolve": "解析並新增",
+      "domain": "網域",
+      "refresh": "重新解析",
+      "confirmed": "已確認的解析位址",
+      "no_records": "無記錄",
+      "old": "目前位址",
+      "new": "本次解析位址",
+      "update": "確認更新網域位址",
+      "confirm": "確認新增信任位址",
+      "remove_hint": "僅撤銷此項目的信任；相同 IP 的其他授權來源繼續生效。",
+      "confirm_hint": "僅信任本次確認的位址；解析結果不會自動隨 DNS 變更。"
     }
   },
   "status_settings": "狀態顯示設置",
@@ -1087,7 +1105,30 @@
     "sudo_duration_unit": "時間單位",
     "sudo_duration_minutes": "分鐘",
     "sudo_duration_hours": "小時",
-    "sudo_duration_help": "留空則每次開啟新終端都需驗證；填寫正整數後，在指定時間內信任目前伺服器。"
+    "sudo_duration_help": "留空則每次開啟新終端都需驗證；填寫正整數後，在指定時間內信任目前伺服器。",
+    "policy": {
+      "title": "終端二次驗證",
+      "setup": "請先在帳戶設定中設定驗證器",
+      "enabled": "已開啟",
+      "disabled": "已關閉",
+      "disable": "關閉此節點的終端二次驗證",
+      "disable_hint": "驗證一次後關閉；之後進入此節點終端無需驗證碼。"
+    },
+    "retention": {
+      "title": "終端斷線保留時間（分鐘）",
+      "description": "預設 30 分鐘，可設定 1–1440 分鐘，對新建終端生效。斷線保留與驗證碼信任時間分別設定。",
+      "invalid": "請輸入 1–1440 的整數"
+    },
+    "copy_selection": "複製選取範圍",
+    "select_to_copy": "請先選取文字；OpenCode 等全螢幕程式中按住 Shift 拖曳選取（macOS 用 Option）。",
+    "selection_hint": "Shift＋拖曳選取（macOS：Option）",
+    "copy_failed": "複製失敗，請允許瀏覽器存取剪貼簿，或按 Ctrl/Shift＋滑鼠右鍵使用瀏覽器選單複製。",
+    "paste_failed": "貼上失敗，請按 Ctrl＋Shift＋V 或使用瀏覽器選單貼上。",
+    "sudo_code_placeholder": "6 位驗證碼",
+    "sudo_expired": "Sudo Token 已過期，請重新驗證",
+    "sudo_invalid_code": "驗證碼錯誤或已過期",
+    "sudo_title": "需要 2FA 驗證",
+    "sudo_verify_button": "驗證"
   },
   "market": {
     "add_source": "新增來源",
